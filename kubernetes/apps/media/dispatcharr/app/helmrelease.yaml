@@ -28,6 +28,22 @@ spec:
       dispatcharr:
         annotations:
           reloader.stakater.com/auto: "true"
+        initContainers:
+          # The root entrypoint writes /data/jwt as root:0600, which the kopiur mover
+          # (uid 1000) cannot read. Hand it to uid 1000; the root app still reads it.
+          jwt-owner:
+            image:
+              repository: mirror.gcr.io/library/busybox
+              tag: "1.38"
+            command:
+              - "sh"
+              - "-c"
+              - "[ ! -f /data/jwt ] || chown 1000:1000 /data/jwt"
+            securityContext:
+              runAsUser: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: false
+              capabilities: {drop: ["ALL"], add: ["CHOWN"]}
         containers:
           app:
             image: &image
@@ -192,6 +208,8 @@ spec:
             app:
               - path: /data
             celery:
+              - path: /data
+            jwt-owner:
               - path: /data
       media:
         existingClaim: smb-media

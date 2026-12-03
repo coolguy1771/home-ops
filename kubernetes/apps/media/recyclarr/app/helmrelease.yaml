@@ -27,11 +27,15 @@ spec:
               tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
             env:
               RECYCLARR_DATA_DIR: /tmp
+              # v9: empty server URL makes the CLI launch a private ephemeral server for this run
+              RECYCLARR_SERVER_URL: ""
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
-            args:
-              - sync
+            # v9 entrypoint rejects CLI args; call the CLI directly instead
+            command:
+              - "recyclarr"
+              - "sync"
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -40,7 +44,7 @@ spec:
               requests:
                 cpu: 10m
               limits:
-                memory: 128Mi
+                memory: 512Mi
         pod:
           restartPolicy: Never
     defaultPodOptions:

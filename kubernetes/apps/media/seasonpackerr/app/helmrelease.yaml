@@ -25,11 +25,11 @@ spec:
               SEASONPACKARR__LOG_LEVEL: INFO
               SEASONPACKARR__SMART_MODE: true
               SEASONPACKARR__SMART_MODE_THRESHOLD: 0.75
-              SEASONPACKARR__PARSE_TORRENT_FILE: true
               SEASONPACKARR__FUZZY_MATCHING_SKIP_REPACK_COMPARE: true
               SEASONPACKARR__CLIENTS_DEFAULT_HOST: qbittorrent.media.svc.cluster.local
               SEASONPACKARR__CLIENTS_DEFAULT_PORT: 80
-              SEASONPACKARR__CLIENTS_DEFAULT_PREIMPORTPATH: /media/downloads/qbittorrent/complete/tv-sonarr
+              SEASONPACKARR__CLIENTS_DEFAULT_IMPORT_SAVE_PATH: /media/downloads/qbittorrent/complete/tv-sonarr
+              SEASONPACKARR__CLIENTS_DEFAULT_IMPORT_TAGS: seasonpackarr
             probes:
               liveness:
                 enabled: true
@@ -76,6 +76,9 @@ spec:
           http:
             port: *port
     persistence:
+      config:
+        # v1 keeps Prowlarr discovery state in /config/seasonpackarr.db (must be local + writable)
+        type: emptyDir
       media:
         existingClaim: smb-media
         globalMounts:
