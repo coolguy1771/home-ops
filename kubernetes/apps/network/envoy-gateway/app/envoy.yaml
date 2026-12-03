@@ -196,6 +196,22 @@ spec:
     http:
       requestReceivedTimeout: 60s
       idleTimeout: 300s
+  # Gateway-wide security headers; addIfAbsent lets apps that set their own win.
+  headers:
+    lateResponseHeaders:
+      addIfAbsent:
+        - name: Strict-Transport-Security
+          value: max-age=31536000; includeSubDomains
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
+        - name: Permissions-Policy
+          value: geolocation=(), payment=(), usb=()
+        - name: Content-Security-Policy
+          value: frame-ancestors 'self' https://*.witl.xyz
+      remove:
+        - X-Powered-By
   http1:
     enableTrailers: true
     preserveHeaderCase: false
@@ -248,6 +264,22 @@ spec:
     http:
       requestReceivedTimeout: 60s
       idleTimeout: 300s
+  # Gateway-wide security headers; addIfAbsent lets apps that set their own win.
+  headers:
+    lateResponseHeaders:
+      addIfAbsent:
+        - name: Strict-Transport-Security
+          value: max-age=31536000; includeSubDomains
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
+        - name: Permissions-Policy
+          value: geolocation=(), payment=(), usb=()
+        - name: Content-Security-Policy
+          value: frame-ancestors 'self' https://*.witl.xyz
+      remove:
+        - X-Powered-By
   http1:
     enableTrailers: true
     preserveHeaderCase: false

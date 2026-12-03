@@ -84,16 +84,19 @@ spec:
               limits:
                 memory: 6Gi
     defaultPodOptions:
+      automountServiceAccountToken: false
       resourceClaims:
         - name: gpu
           resourceClaimTemplateName: jellyfin
       securityContext:
+        seccompProfile: {type: RuntimeDefault}
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-        supplementalGroups: [44]
+        supplementalGroups:
+          - 44
     service:
       app:
         ports:

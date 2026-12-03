@@ -75,7 +75,8 @@ spec:
             image:
               repository: ghcr.io/onedr0p/exportarr
               tag: v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520
-            args: ["prowlarr"]
+            args:
+              - "prowlarr"
             env:
               PORT: &metricsPort 9707
               URL: http://localhost
@@ -113,7 +114,9 @@ spec:
               limits:
                 memory: 128Mi
     defaultPodOptions:
+      automountServiceAccountToken: false
       securityContext:
+        seccompProfile: {type: RuntimeDefault}
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000

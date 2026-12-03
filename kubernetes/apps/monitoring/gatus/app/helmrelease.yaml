@@ -74,6 +74,8 @@ spec:
     defaultPodOptions:
       automountServiceAccountToken: true
       hostUsers: false
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
     service:
       app:
         ports:

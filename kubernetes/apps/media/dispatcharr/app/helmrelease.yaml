@@ -17,6 +17,10 @@ spec:
     remediation:
       retries: 3
   values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
     controllers:
       # Modular mode: web (nginx/uwsgi/daphne) + celery share /data (secret key,
       # logs, logo cache) so they run in one pod on the RWO PVC. Postgres is the
@@ -102,6 +106,7 @@ spec:
           # The image entrypoint runs as root (useradd, chown, nginx) and drops
           # to PUID/PGID via su, so it cannot run with runAsNonRoot.
           securityContext:
+            seccompProfile: {type: RuntimeDefault}
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
       valkey:
@@ -142,6 +147,7 @@ spec:
                 memory: 512Mi
         pod:
           securityContext:
+            seccompProfile: {type: RuntimeDefault}
             runAsNonRoot: true
             runAsUser: 999
             runAsGroup: 999

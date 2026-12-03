@@ -53,8 +53,10 @@ spec:
               limits:
                 memory: 32Gi
     defaultPodOptions:
+      automountServiceAccountToken: false
       terminationGracePeriodSeconds: 300
       securityContext:
+        seccompProfile: {type: RuntimeDefault}
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
