@@ -10,6 +10,10 @@ spec:
     name: letsencrypt-production
     kind: ClusterIssuer
   commonName: witl.xyz
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   dnsNames:
     - witl.xyz
     - "*.witl.xyz"
