@@ -266,12 +266,9 @@ spec:
     interval: 60s
     probes: 9
   tls:
-    minVersion: "1.2"
+    # TLS 1.3 only: cipher suites are fixed by BoringSSL, so no ciphers list.
+    minVersion: "1.3"
     maxVersion: "1.3"
-    # TLS 1.2 only; TLS 1.3 suites are fixed by BoringSSL. AES-256 per CNSA 2.0.
-    ciphers:
-      - ECDHE-ECDSA-AES256-GCM-SHA384
-      - ECDHE-ECDSA-CHACHA20-POLY1305
     # PQC first: pure ML-KEM-1024 (CNSA 2.0), then hybrid ML-KEM-768 (browsers); classic fallback last.
     ecdhCurves:
       - MLKEM1024
