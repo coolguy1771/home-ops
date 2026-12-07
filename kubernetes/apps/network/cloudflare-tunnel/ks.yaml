@@ -15,6 +15,8 @@ spec:
     substituteFrom:
       - kind: Secret
         name: cloudflare-tunnel-id-secret
+        # Created out-of-band; optional so offline renders (flate) are not blocked.
+        optional: true
   prune: true
   retryInterval: 2m
   sourceRef:
