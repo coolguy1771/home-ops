@@ -36,28 +36,30 @@ spec:
       rules:
         # Kustomizations, HelmReleases and sources that stay not ready. ready="Unknown"
         # counts too: a Kustomization stuck in a health check reports Unknown for hours.
+        # No `reason` in the key: it flips (Progressing/HealthCheckFailed) and would
+        # restart the `for` timer on every change.
         - alert: FluxResourceNotReady
           expr: |-
-            max by (cluster, kind, exported_namespace, name, reason) (
+            max by (cluster, kind, exported_namespace, name) (
               flux_resource_info{cluster="kyak", ready!="True", suspended="False"}
             )
           for: 15m
           annotations:
             summary: >-
               {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} not ready
-              on {{ $labels.cluster }} ({{ $labels.reason }})
+              on {{ $labels.cluster }}
           labels:
             severity: warning
 
         - alert: FluxResourceNotReady
           expr: |-
-            max by (cluster, kind, exported_namespace, name, reason) (
+            max by (cluster, kind, exported_namespace, name) (
               flux_resource_info{cluster="kyak", ready!="True", suspended="False"}
             )
           for: 1h
           annotations:
             summary: >-
               {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} not ready
-              for 1h on {{ $labels.cluster }} ({{ $labels.reason }})
+              for 1h on {{ $labels.cluster }}
           labels:
             severity: critical
