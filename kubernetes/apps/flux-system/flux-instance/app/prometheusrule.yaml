@@ -1,5 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+# Synced by Alloy into the shared witl-xyz Mimir tenant (cloud-ops too): every
+# expression filters cluster="kyak".
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -11,20 +13,51 @@ spec:
       rules:
         - alert: FluxInstanceAbsent
           expr: |-
-            absent(flux_instance_info{exported_namespace="flux-system", name="flux"})
+            absent(flux_instance_info{cluster="kyak", exported_namespace="flux-system", name="flux"})
           for: 5m
           annotations:
             summary: >-
-              Flux instance metric is missing
+              Flux instance metric is missing on kyak
           labels:
+            cluster: kyak
             severity: critical
 
         - alert: FluxInstanceNotReady
           expr: |-
-            flux_instance_info{exported_namespace="flux-system", name="flux", ready!="True"}
+            flux_instance_info{cluster="kyak", exported_namespace="flux-system", name="flux", ready!="True"}
           for: 5m
           annotations:
             summary: >-
-              Flux instance {{ $labels.name }} is not ready
+              Flux instance {{ $labels.name }} is not ready on {{ $labels.cluster }}
+          labels:
+            severity: critical
+
+    - name: flux-resources.rules
+      rules:
+        # Kustomizations, HelmReleases and sources that stay not ready. ready="Unknown"
+        # counts too: a Kustomization stuck in a health check reports Unknown for hours.
+        - alert: FluxResourceNotReady
+          expr: |-
+            max by (cluster, kind, exported_namespace, name, reason) (
+              flux_resource_info{cluster="kyak", ready!="True", suspended="False"}
+            )
+          for: 15m
+          annotations:
+            summary: >-
+              {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} not ready
+              on {{ $labels.cluster }} ({{ $labels.reason }})
+          labels:
+            severity: warning
+
+        - alert: FluxResourceNotReady
+          expr: |-
+            max by (cluster, kind, exported_namespace, name, reason) (
+              flux_resource_info{cluster="kyak", ready!="True", suspended="False"}
+            )
+          for: 1h
+          annotations:
+            summary: >-
+              {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} not ready
+              for 1h on {{ $labels.cluster }} ({{ $labels.reason }})
           labels:
             severity: critical
