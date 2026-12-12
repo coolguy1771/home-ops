@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/ersatztv/legacy
-              tag: v26.15.0@sha256:354d096f31f81df964e38125a3dcd918ea946916f2742623ed9b2b9501f13aae
+              tag: v26.16.0@sha256:6e998cc23a343ae51c79310901f08b87b87dc92bb499331ddc2820530a6b575f
             env:
               ETV_CONFIG_FOLDER: /config
               ETV_TRANSCODE_FOLDER: /transcode
