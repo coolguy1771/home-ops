@@ -281,34 +281,31 @@ spec:
           - deployment
         # UniFi gateway syslog (firewall policy logs, IPS, SIEM events);
         # exposed on 10.0.42.10:514/udp by service-syslog.yaml.
+        # UniFi omits the <PRI> header ("Dec 13 23:29:04 host app: msg"),
+        # which rfc3164/rfc5424 parsing rejects as bad framing, so take the
+        # lines raw and extract host/app with a regex.
         extraConfig: |-
           loki.source.syslog "unifi" {
             listener {
-              address                         = "0.0.0.0:5514"
-              protocol                        = "udp"
-              syslog_format                   = "rfc3164"
-              rfc3164_default_to_current_year = true
-              labels                          = { job = "integrations/unifi", source = "unifi-gateway" }
+              address       = "0.0.0.0:5514"
+              protocol      = "udp"
+              syslog_format = "raw"
+              labels        = { job = "integrations/unifi", source = "unifi-gateway" }
             }
-            relabel_rules = loki.relabel.unifi.rules
-            forward_to    = [loki.write.loki.receiver]
+            forward_to = [loki.process.unifi.receiver]
           }
-          loki.relabel "unifi" {
-            forward_to = []
-            rule {
-              source_labels = ["__syslog_message_hostname"]
-              target_label  = "host"
+          loki.process "unifi" {
+            stage.regex {
+              expression = "^(?:<\\d+>)?(?:[A-Z][a-z]{2}\\s+\\d+\\s\\d{2}:\\d{2}:\\d{2}\\s)?(?P<host>[^\\s:]+)\\s(?P<app>[^\\s:\\[]+)"
             }
-            rule {
-              source_labels = ["__syslog_message_app_name"]
-              target_label  = "app"
+            stage.labels {
+              values = { host = "", app = "" }
             }
-            rule {
-              source_labels = ["__syslog_message_severity"]
-              target_label  = "level"
-            }
+            forward_to = [loki.write.loki.receiver]
           }
         alloy:
+          # loki.source.syslog syslog_format = "raw" is experimental
+          stabilityLevel: experimental
           extraPorts:
             - name: syslog-udp
               port: 5514
