@@ -279,6 +279,41 @@ spec:
       alloy-receiver:
         presets:
           - deployment
+        # UniFi gateway syslog (firewall policy logs, IPS, SIEM events);
+        # exposed on 10.0.42.10:514/udp by service-syslog.yaml.
+        extraConfig: |-
+          loki.source.syslog "unifi" {
+            listener {
+              address                         = "0.0.0.0:5514"
+              protocol                        = "udp"
+              syslog_format                   = "rfc3164"
+              rfc3164_default_to_current_year = true
+              labels                          = { job = "integrations/unifi", source = "unifi-gateway" }
+            }
+            relabel_rules = loki.relabel.unifi.rules
+            forward_to    = [loki.write.loki.receiver]
+          }
+          loki.relabel "unifi" {
+            forward_to = []
+            rule {
+              source_labels = ["__syslog_message_hostname"]
+              target_label  = "host"
+            }
+            rule {
+              source_labels = ["__syslog_message_app_name"]
+              target_label  = "app"
+            }
+            rule {
+              source_labels = ["__syslog_message_severity"]
+              target_label  = "level"
+            }
+          }
+        alloy:
+          extraPorts:
+            - name: syslog-udp
+              port: 5514
+              targetPort: 5514
+              protocol: UDP
     telemetryServices:
       kube-state-metrics:
         deploy: true

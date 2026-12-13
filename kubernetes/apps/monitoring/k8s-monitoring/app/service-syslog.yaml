@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://kubernetesjsonschema.dev/v1.18.0-standalone-strict/service-v1.json
+# UniFi gateway firewall/IPS/SIEM syslog -> alloy-receiver loki.source.syslog -> Loki
+apiVersion: v1
+kind: Service
+metadata:
+  name: alloy-syslog
+  annotations:
+    lbipam.cilium.io/ips: 10.0.42.10
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/instance: k8s-monitoring-alloy-receiver
+    app.kubernetes.io/name: alloy-receiver
+  ports:
+    - name: syslog-udp
+      port: 514
+      targetPort: 5514
+      protocol: UDP
