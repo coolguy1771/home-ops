@@ -10,6 +10,7 @@ spec:
       ingress.home.arpa/lan: "allow"
   ingress:
     - fromCIDRSet:
-        - cidr: "10.10.10.0/24"
-        - cidr: "10.10.20.0/24"
-        - cidr: "10.10.254.0/24"
+        - cidr: "10.10.10.0/24" # LAB (Servers zone)
+        - cidr: "10.2.0.0/24" # Default (Internal zone)
+        - cidr: "10.2.20.0/24" # Wireless (Internal zone)
+        - cidr: "10.2.30.0/24" # LAN (Internal zone)

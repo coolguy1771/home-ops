@@ -9,3 +9,4 @@ resources:
   - ./ocirepository.yaml
   - ./prometheusrule.yaml
   - ./rbac-mimir-rules.yaml
+  - ./service-syslog.yaml
