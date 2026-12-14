@@ -96,7 +96,16 @@ spec:
             - secretName: istio-prod-cert-tls
               hosts:
                 - *host
-    ipv4NativeRoutingCIDR: 10.96.0.0/16
+    # Pods come from Talos podSubnets (10.244.0.0/16) via each node's podCIDR.
+    # The ipam block was dropped in 2025-09, so the chart default (cluster-pool,
+    # 10.0.0.0/8) silently took over for new nodes (k8s-11 got 10.0.1.0/24).
+    ipam:
+      mode: kubernetes
+    # Must be the pod CIDR (was the Service CIDR since 2023-09): anything outside
+    # it is masqueraded, so cross-node pod traffic arrived as the node IP and
+    # pod-selector NetworkPolicies could not match it. Not 10.0.0.0/8: BGP only
+    # advertises Services, so pod -> LAN (10.10.x) must still be masqueraded.
+    ipv4NativeRoutingCIDR: 10.244.0.0/16
     k8sServiceHost: 127.0.0.1
     k8sServicePort: 7445
     kubeProxyReplacement: true
