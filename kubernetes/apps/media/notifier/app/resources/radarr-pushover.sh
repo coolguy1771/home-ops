@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# webhook runs one script per request with no concurrency limit, and each run
+# starts apprise (Python). Bursts (e.g. Sonarr/Radarr flushing events after a
+# restart) ran enough copies in parallel to OOMKill the 512Mi pod. Serialize.
+exec 9>/tmp/notifier.lock
+flock 9
+
 # Incoming arguments
 PAYLOAD=${1:-}
 

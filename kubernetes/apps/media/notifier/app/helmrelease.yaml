@@ -61,6 +61,10 @@ spec:
           http:
             port: *port
     persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
       config:
         type: configMap
         name: notifier-configmap
