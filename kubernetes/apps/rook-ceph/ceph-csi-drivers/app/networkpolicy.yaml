@@ -1,0 +1,56 @@
+---
+# ceph-csi-operator creates a <driver>-ctrlplugin NetworkPolicy with
+# policyTypes [Ingress, Egress] and no ingress rules except csi-addons /
+# snapshot-metadata, so it denies the sidecar --http-endpoint metrics ports
+# scraped by podmonitor.yaml (TargetDown). It is not configurable
+# (ceph-csi-operator v1.1.0 reconcileControllerPluginNetworkPolicy);
+# NetworkPolicies are additive, so allow Alloy's scrapes here.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rbd-ctrlplugin-allow-metrics
+spec:
+  podSelector:
+    matchLabels:
+      app: rook-ceph.rbd.csi.ceph.com-ctrlplugin
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-metrics
+      ports:
+        - {protocol: TCP, port: 8080}
+        - {protocol: TCP, port: 8081}
+        - {protocol: TCP, port: 8082}
+        - {protocol: TCP, port: 8083}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cephfs-ctrlplugin-allow-metrics
+spec:
+  podSelector:
+    matchLabels:
+      app: rook-ceph.cephfs.csi.ceph.com-ctrlplugin
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy-metrics
+      ports:
+        - {protocol: TCP, port: 8090}
+        - {protocol: TCP, port: 8091}
+        - {protocol: TCP, port: 8092}
+        - {protocol: TCP, port: 8093}
