@@ -60,14 +60,19 @@ spec:
       tls:
         enabled: true
         # method: helm never renews: the 1.20 chart lookup()s the existing
-        # secrets and reuses them even when expired. Certs expired 2026-09-27,
-        # hubble-relay failed its startup probe, and every upgrade since
-        # 1.18.6 timed out on it (HelmRelease stalled: MissingRollbackTarget).
-        # cronJob (certgen) issues from cilium-ca and re-issues every 4 months.
+        # secrets and reuses them even when expired (certs expired 2026-09-27,
+        # hubble-relay crashlooped and every upgrade since 1.18.6 failed).
+        # cert-manager issues + renews them from the hubble-ca Issuer
+        # (hubble-pki.yaml) and alerts on expiry. Bootstrap overrides this to
+        # method: helm (bootstrap/helmfile/templates/values.yaml.gotmpl).
         auto:
           enabled: true
-          method: cronJob
-          schedule: "0 0 1 */4 *"
+          method: certmanager
+          certValidityDuration: 365
+          certManagerIssuerRef:
+            group: cert-manager.io
+            kind: Issuer
+            name: hubble-ca
       relay:
         enabled: true
         rollOutPods: true

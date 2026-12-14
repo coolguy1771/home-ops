@@ -1,1 +1,13 @@
-{{ (fromYaml (readFile (printf "../../kubernetes/apps/%s/%s/app/helmrelease.yaml" .Release.Namespace .Release.Name))).spec.values | toYaml }}
+{{- $values := (fromYaml (readFile (printf "../../kubernetes/apps/%s/%s/app/helmrelease.yaml" .Release.Namespace .Release.Name))).spec.values -}}
+{{- /*
+  Cilium is installed first (wait: true) and is the CNI cert-manager needs to
+  run, so Hubble certs cannot come from cert-manager at bootstrap: hubble-relay
+  would wait forever on Certificates nobody can issue. Bootstrap with the
+  dependency-free helm method; Flux then switches to certmanager (Helm prunes
+  the helm-generated secrets and cert-manager re-issues them).
+*/ -}}
+{{- if and (eq .Release.Name "cilium") (eq .Release.Namespace "kube-system") }}
+{{- $_ := set $values.hubble.tls.auto "method" "helm" }}
+{{- $_ := unset $values.hubble.tls.auto "certManagerIssuerRef" }}
+{{- end }}
+{{ $values | toYaml }}
