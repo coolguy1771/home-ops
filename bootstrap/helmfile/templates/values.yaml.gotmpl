@@ -1,4 +1,10 @@
-{{- $values := (fromYaml (readFile (printf "../../kubernetes/apps/%s/%s/app/helmrelease.yaml" .Release.Namespace .Release.Name))).spec.values -}}
+{{- $path := .Release.Labels | get "path" (printf "%s/app" .Release.Name) -}}
+{{- $values := (fromYaml (readFile (printf "../../../kubernetes/apps/%s/%s/helmrelease.yaml" .Release.Namespace $path))).spec.values -}}
+{{- /*
+  Values-file templates resolve readFile relative to this templates/ directory
+  (helmfile v1), hence ../../../ here vs ../../ in release.yaml.gotmpl, which
+  is tpl-rendered from default.yaml.
+*/ -}}
 {{- /*
   Cilium is installed first (wait: true) and is the CNI cert-manager needs to
   run, so Hubble certs cannot come from cert-manager at bootstrap: hubble-relay

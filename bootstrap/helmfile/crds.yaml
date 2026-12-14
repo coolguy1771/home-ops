@@ -28,6 +28,8 @@ releases:
 
   - name: grafana-operator
     namespace: monitoring
+    labels:
+      path: grafana/app
 
   - name: keda
     namespace: monitoring
