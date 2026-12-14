@@ -1,0 +1,46 @@
+---
+# Private CA for Hubble mTLS (hubble.tls.auto.method: certmanager).
+# The chart's Certificates (hubble-server-certs, hubble-relay-client-certs)
+# are issued by the "hubble-ca" Issuer below and renewed by cert-manager;
+# CertManagerCertExpirySoon / CertManagerCertNotReady cover them.
+#
+# The CA is long-lived with rotationPolicy: Never on purpose: server and
+# relay-client leaves renew at different times, and each trusts the ca.crt
+# bundled at issuance. Re-keying the CA would leave them signed by different
+# CAs and break relay <-> agent TLS until both re-issue.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: hubble-selfsigned
+spec:
+  selfSigned: {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: hubble-ca
+spec:
+  isCA: true
+  commonName: Hubble CA
+  secretName: hubble-ca
+  duration: 87600h # 10y
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: hubble-selfsigned
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: hubble-ca
+spec:
+  ca:
+    secretName: hubble-ca
