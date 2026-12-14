@@ -1,0 +1,21 @@
+---
+# CNPG runs its default monitoring queries (cnpg-default-monitoring: backends,
+# replication, pg_stat_archiver, pg_stat_database, ...) against the cluster's
+# application database, spec.bootstrap.initdb.database = "app". That database
+# (and its "app" role) had been dropped, so every query failed and the
+# cnpg_pg_replication_lag / pg_stat_archiver / backends / xid_age metrics the
+# CNPG alerts depend on were never produced. Keep an empty "app" database so
+# the default queries have somewhere to run; it holds no application data.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: app
+spec:
+  cluster:
+    name: postgres18
+  databaseReclaimPolicy: retain
+  encoding: UTF8
+  ensure: present
+  name: app
+  owner: postgres
