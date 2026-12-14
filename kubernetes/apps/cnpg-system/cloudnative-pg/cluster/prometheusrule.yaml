@@ -143,13 +143,16 @@ spec:
           for: 5m
           labels:
             severity: critical
+        # Backups run through the barman-cloud plugin, which reports status via
+        # barman_cloud_cloudnative_pg_io_* metrics. The in-tree cnpg_collector_*
+        # backup metrics are never updated with plugin backups (always 0 / stale).
         - alert: CNPGBackupStale
           annotations:
             description: CloudNativePG has no successful backup newer than 36 hours.
             summary: CloudNativePG backup is stale.
           expr: |-
             time() - max by (k8s_cluster_name, namespace, job) (
-              cnpg_collector_last_available_backup_timestamp{
+              barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{
                 k8s_cluster_name="kyak",
                 namespace="cnpg-system"
               }
@@ -163,14 +166,14 @@ spec:
             summary: The latest CloudNativePG backup failed.
           expr: |-
             max by (k8s_cluster_name, namespace, job) (
-              cnpg_collector_last_failed_backup_timestamp{
+              barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp{
                 k8s_cluster_name="kyak",
                 namespace="cnpg-system"
               }
             )
             >
             max by (k8s_cluster_name, namespace, job) (
-              cnpg_collector_last_available_backup_timestamp{
+              barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{
                 k8s_cluster_name="kyak",
                 namespace="cnpg-system"
               }
