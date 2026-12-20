@@ -52,3 +52,28 @@ spec:
               Cert manager hitting LetsEncrypt rate limits
           labels:
             severity: critical
+
+    - name: dynamic-serving
+      # v1.22+: webhook/cainjector/controller self-signed serving certs (e.g. the webhook TLS
+      # cert). These should rotate on their own; alerting catches a stuck rotation before
+      # the API server starts failing admission calls. Filtered by cluster (shared tenant).
+      rules:
+        - alert: CertManagerDynamicServingCertExpiringSoon
+          expr: |-
+            min by (cluster, namespace, job) (certmanager_dynamic_serving_certificate_expiration_timestamp_seconds{cluster="kyak"} - time()) < (7 * 24 * 3600)
+          for: 15m
+          annotations:
+            summary: >-
+              cert-manager {{ $labels.job }} serving certificate expires in {{ $value | humanizeDuration }}
+          labels:
+            severity: warning
+
+        - alert: CertManagerDynamicServingCAExpiringSoon
+          expr: |-
+            min by (cluster, namespace, job) (certmanager_dynamic_serving_ca_expiration_timestamp_seconds{cluster="kyak"} - time()) < (14 * 24 * 3600)
+          for: 15m
+          annotations:
+            summary: >-
+              cert-manager {{ $labels.job }} serving CA expires in {{ $value | humanizeDuration }}
+          labels:
+            severity: warning

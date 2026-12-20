@@ -14,11 +14,16 @@ spec:
       enabled: true
     dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
     dns01RecursiveNameserversOnly: true
+    # Alpha (v1.22): ML-DSA (FIPS 204) private keys for SelfSigned/CA issuers only.
+    # Must be on for controller AND webhook or ML-DSA renewals fail. ACME/Let's Encrypt
+    # cannot issue ML-DSA, and Istio/Envoy Gateway gateways cannot load ML-DSA keys yet.
+    featureGates: MLDSAPrivateKeys=true
     prometheus:
       enabled: true
       servicemonitor:
         enabled: true
     webhook:
+      featureGates: MLDSAPrivateKeys=true
       replicaCount: 2
       podDisruptionBudget:
         enabled: true
