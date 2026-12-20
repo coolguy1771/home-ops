@@ -18,6 +18,11 @@ spec:
       retries: 3
   values:
     connect:
+      # Pinned: the chart defaults the tag to its appVersion, but 1Password publishes to
+      # Docker Hub before ghcr.io (chart 2.4.4 -> 1.8.5 was missing on ghcr: ImagePullBackOff).
+      # Renovate only proposes tags that exist on ghcr.
+      # renovate: datasource=docker depName=ghcr.io/1password/connect-api
+      version: 1.8.4
       annotations:
         reloader.stakater.com/auto: "true"
       api:
