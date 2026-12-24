@@ -60,7 +60,7 @@ spec:
       rules:
         - alert: CertManagerDynamicServingCertExpiringSoon
           expr: |-
-            min by (cluster, namespace, job) (certmanager_dynamic_serving_certificate_expiration_timestamp_seconds{cluster="kyak"} - time()) < (7 * 24 * 3600)
+            min by (cluster, namespace, job) (certmanager_dynamic_serving_certificate_expiration_timestamp_seconds{cluster="kyak"} - time()) < (24 * 3600)
           for: 15m
           annotations:
             summary: >-
