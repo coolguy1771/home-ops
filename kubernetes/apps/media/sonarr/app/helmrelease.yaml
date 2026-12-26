@@ -27,7 +27,7 @@ spec:
               SONARR__LOG__DBENABLED: "False"
               SONARR__LOG__LEVEL: info
               SONARR__SERVER__PORT: &port 80
-              SONARR__UPDATE__BRANCH: develop
+              SONARR__UPDATE__BRANCH: stable
               TZ: America/New_York
             envFrom:
               - secretRef:
