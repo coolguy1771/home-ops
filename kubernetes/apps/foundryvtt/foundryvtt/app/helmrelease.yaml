@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/felddy/foundryvtt
-              tag: 14.371.0@sha256:e3bc0f6e4b23ab0c1fac4926441b85afd3834268ec62dc643435241891d44cb8
+              tag: 14.371.2@sha256:c19fb7bfce309a4fc3dc7e652b6303df56eca85fb59f2245038804b20eedf9e6
             env:
               CONTAINER_CACHE: /data/container_cache
               CONTAINER_VERBOSE: "true"
