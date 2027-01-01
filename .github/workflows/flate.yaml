@@ -77,10 +77,24 @@ jobs:
 
       - name: Generate Diff
         id: diff
+        # Truncate on a line boundary (PR comments cap at 65536 chars) and use a
+        # random delimiter: a byte cut left the closing delimiter glued to a
+        # partial line, and a literal EOF line in a diff would end it early.
         run: |-
-          echo 'diff<<EOF' >> $GITHUB_OUTPUT
-          head --bytes 60000 diff.patch >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
+          set -euo pipefail
+          limit=60000
+          delim="FLATE_DIFF_$(openssl rand -hex 16)"
+          {
+            echo "diff<<${delim}"
+            if [[ $(wc -c < diff.patch) -gt ${limit} ]]; then
+              head --bytes "${limit}" diff.patch | sed '$d'
+              echo "... diff truncated at ${limit} bytes; run 'flate diff' locally for the full output"
+            elif [[ -s diff.patch ]]; then
+              cat diff.patch
+              [[ $(tail -c1 diff.patch | wc -l) -eq 1 ]] || echo
+            fi
+            echo "${delim}"
+          } >> "${GITHUB_OUTPUT}"
 
       - if: ${{ steps.diff.outputs.diff != '' }}
         name: Add Comment
