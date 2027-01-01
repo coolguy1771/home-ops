@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/zariel/brrpolice
-              tag: v0.16.7@sha256:58ab285fe4afc78e901ca1d6da54272227f4c8deb0fb76242515ca1f552cea11
+              tag: v0.16.9@sha256:1a00b11f33fb9cc63c7ab58197e017009d61c243359fd5785a3fbfedb713fc31
             env:
               BRRPOLICE_HTTP__PORT: &port 80
               BRRPOLICE_LOGGING__LEVEL: info
