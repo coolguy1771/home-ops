@@ -47,7 +47,7 @@ jobs:
 
       # Exports FLATE_BASE (the default branch), so only images new in this PR are listed.
       - name: Setup Flate
-        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        uses: home-operations/flate/action@6049081f759d84ce77f8d15d3fbd865a8361c677 # v0.8.4
 
       # flate exits non-zero when the base branch fails to render but still
       # prints the images it found; only a missing/invalid JSON list is fatal.

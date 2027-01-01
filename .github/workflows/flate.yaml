@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Flate
-        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        uses: home-operations/flate/action@6049081f759d84ce77f8d15d3fbd865a8361c677 # v0.8.4
 
       - name: Run flate test
         run: flate test all --path ./kubernetes/flux/cluster
@@ -68,7 +68,7 @@ jobs:
 
       # Exports FLATE_BASE (the default branch), so diffs run in changed-only mode.
       - name: Setup Flate
-        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        uses: home-operations/flate/action@6049081f759d84ce77f8d15d3fbd865a8361c677 # v0.8.4
 
       # Informational only: the test job gates the PR. flate exits non-zero when
       # either side fails to render, but still prints the diff it could compute.
